@@ -12,14 +12,17 @@ public abstract class myAbstractCrewMember implements CrewMember{
         this.name = name;
     }
 
+    @Override
     public String getName(){
         return this.name;
     }
     
+    @Override
     public int getAge(){
         return this.age;
     }
 
+    @Override
     public int getYearsInService(){
         return this.yearsInService;
     }
@@ -28,13 +31,13 @@ public abstract class myAbstractCrewMember implements CrewMember{
     public boolean equals(Object o){
         if(o instanceof CrewMember){
             CrewMember other = (CrewMember) o;
-            return Objects.equals(this.name, other.getName());
+            return Objects.equals(this.getName(), other.getName());
         }
         return false;
     }
 
     @Override 
     public int hashCode(){
-        return Objects.hash(name);
+        return Objects.hash(this.getName());
     }
 }
