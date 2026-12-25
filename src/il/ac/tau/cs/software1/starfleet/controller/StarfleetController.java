@@ -4,6 +4,8 @@ import il.ac.tau.cs.software1.starfleet.StarfleetReport;
 import il.ac.tau.cs.software1.starfleet.model.*;
 import il.ac.tau.cs.software1.starfleet.view.*;
 
+import java.util.List;
+
 /*
  * The controller of Starfleet Command: it connects the model (a Fleet) with the view.
  *
@@ -20,28 +22,46 @@ public class StarfleetController {
 		this.fleet = fleet;
 		this.view = view;
 
-		// TODO (Question 13): add a listener to the fleet, and show the fleet in the view
+		fleet.addListener(() -> refresh());
 
-		// TODO (Question 14): set the three callbacks of the view
+		view.setCommissionCallback((shipform) -> commission(shipform));
+		view.setDecommissionCallback((ship) -> decommission(ship));
+		view.setReportCallback(() -> report());
+
+		refresh();
 	}
 
 	// Shows the current state of the fleet in the view: the ships, and the status line
 	public void refresh() {
-		// TODO (Question 13): implement
+		List<Spaceship> ships = fleet.getShips();
+		String status = "Ships: " + ships.size() + " | Crew members: " + StarfleetManager.getTotalNumberOfFleetCrewMembers(ships) +  " | Annual maintenance cost: " + StarfleetManager.getTotalMaintenanceCost(ships);
+		view.showShips(ships);
+		view.showStatus(status);
 	}
 
 	// The user filled the "Commission Ship" form
 	public void commission(ShipForm form) {
-		// TODO (Question 14): implement
+		if(form.name == null || form.name.isEmpty()){
+			view.showError("A ship must have a name");
+			return ;
+		}
+		Spaceship ship = ShipFactory.create(form);
+		if(!fleet.add(ship))
+			view.showError("The fleet already has a ship named " + ship.getName());
 	}
 
 	// The user asked to decommission the given ship (null if no ship was selected)
 	public void decommission(Spaceship ship) {
-		// TODO (Question 14): implement
+		if(ship != null){
+			fleet.remove(ship);
+		}else {
+			view.showError("No ship is selected");
+		}
 	}
 
 	// The user asked for the official fleet report
 	public void report() {
-		// TODO (Question 14): implement
+		String report = StarfleetReport.create(fleet.getShips());
+		view.showReport(report);
 	}
 }
